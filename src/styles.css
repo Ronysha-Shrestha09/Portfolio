@@ -168,6 +168,52 @@ h3 { letter-spacing: -0.02em; }
   transform: rotate(40deg); opacity: .85;
 }
 
+/* ---------- Hero motion ---------- */
+/* text fades up in sequence on load */
+.hero-copy > * { animation: rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+.hero-copy > :nth-child(2) { animation-delay: .08s; }
+.hero-copy > :nth-child(3) { animation-delay: .16s; }
+.hero-copy > :nth-child(4) { animation-delay: .24s; }
+.hero-copy > :nth-child(5) { animation-delay: .32s; }
+.hero-copy > :nth-child(6) { animation-delay: .40s; }
+.hero-visual { animation: rise-in 1s .15s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes rise-in { from { opacity: 0; transform: scale(.94); } }
+
+/* typewriter: ghost text holds the space, typed text sits on top */
+.typewriter { display: inline-grid; }
+.typewriter-ghost, .typewriter-text { grid-area: 1 / 1; }
+.typewriter-ghost { visibility: hidden; }
+.caret {
+  display: inline-block; width: 2px; height: 1.1em; margin-left: 3px; vertical-align: -0.15em;
+  background: var(--accent); animation: blink 1s steps(1) infinite;
+}
+/* after typing, blink a few more times then hide */
+.caret-done { animation: blink-out 1s steps(1) 4 forwards; }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes blink-out { 50%, 100% { opacity: 0; } }
+
+/* parallax layers follow the mouse, each by its own depth (px) */
+.hero-art { --mx: 0; --my: 0; }
+.hero-art .layer {
+  position: absolute; inset: 0; pointer-events: none;
+  transform: translate3d(calc(var(--mx) * var(--depth) * 1px), calc(var(--my) * var(--depth) * 1px), 0);
+  transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+}
+.art-ring { animation: spin 60s linear infinite; }
+.art-core { animation: pulse 5s ease-in-out infinite; }
+.float-a { animation: float 6s ease-in-out infinite; }
+.float-b { animation: float 7.5s ease-in-out -2s infinite; }
+.float-c { animation: float 8s ease-in-out -4s infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes float { 50% { translate: 0 -12px; } }
+@keyframes pulse { 50% { scale: 1.08; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-copy > *, .hero-visual, .art-ring, .art-core, .float-a, .float-b, .float-c, .caret { animation: none; }
+  .caret { display: none; }
+}
+
 @media (max-width: 900px) {
   .hero-grid { grid-template-columns: 1fr; gap: 48px; }
   .hero-art { max-width: 360px; }
