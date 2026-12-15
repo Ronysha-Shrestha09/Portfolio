@@ -7,8 +7,11 @@ import Skills from './components/Skills.jsx';
 import Education from './components/Education.jsx';
 import Contact from './components/Contact.jsx';
 import Footer from './components/Footer.jsx';
+import useScrollEffects from './hooks/useScrollEffects.js';
 
 export default function App() {
+  useScrollEffects();
+
   return (
     <>
       <Navbar />

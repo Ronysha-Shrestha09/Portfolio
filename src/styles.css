@@ -58,6 +58,10 @@ img, svg { display: block; max-width: 100%; }
   border-bottom: 1px solid transparent;
   transition: border-color .2s ease;
 }
+.scroll-progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent);
+  transform-origin: left; transform: scaleX(var(--progress, 0));
+}
 .nav.scrolled { border-bottom-color: var(--border); }
 .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
 .brand { font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
@@ -103,6 +107,8 @@ img, svg { display: block; max-width: 100%; }
 .btn svg { width: 16px; height: 16px; }
 .btn-primary { background: var(--accent); color: #fff; }
 .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px var(--accent-soft); }
+.btn svg { transition: transform .2s ease; }
+.btn:hover svg { transform: translateX(3px); }
 .btn-ghost { background: var(--surface); color: var(--text); border-color: var(--border); }
 .btn-ghost:hover { transform: translateY(-2px); border-color: var(--accent); }
 
@@ -225,8 +231,9 @@ h3 { letter-spacing: -0.02em; }
 .facts { display: grid; gap: 12px; }
 .fact {
   display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; background: var(--surface);
-  border: 1px solid var(--border); border-radius: 12px;
+  border: 1px solid var(--border); border-radius: 12px; transition: border-color .2s ease, transform .2s ease;
 }
+.fact:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); transform: translateX(4px); }
 .fact-icon { width: 36px; height: 36px; border-radius: 9px; background: var(--accent-soft); color: var(--accent-text); display: grid; place-items: center; flex-shrink: 0; }
 .fact-icon svg { width: 18px; height: 18px; }
 .fact small { display: block; color: var(--muted); font-size: .8rem; }
@@ -237,12 +244,18 @@ h3 { letter-spacing: -0.02em; }
 .alt { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .timeline { position: relative; list-style: none; margin: 0; padding: 0 0 0 36px; }
 .timeline::before { content: ""; position: absolute; left: 9px; top: 8px; bottom: 8px; width: 2px; background: var(--border); }
+.timeline::after {
+  content: ""; position: absolute; left: 9px; top: 8px; bottom: 8px; width: 2px; background: var(--accent);
+  transform-origin: top; transform: scaleY(var(--fill, 0)); transition: transform .15s linear;
+}
 .tl-item { position: relative; padding-bottom: 36px; }
 .tl-item:last-child { padding-bottom: 0; }
 .tl-dot {
   position: absolute; left: -36px; top: 6px; width: 20px; height: 20px; border-radius: 50%;
   background: var(--surface); border: 2px solid var(--border);
 }
+.tl-dot { z-index: 1; transition: border-color .3s ease, background-color .3s ease, box-shadow .3s ease; }
+.tl-item.passed .tl-dot { border-color: var(--accent); }
 .tl-item.current .tl-dot { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
 .tl-card {
   background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 24px;
@@ -264,7 +277,20 @@ h3 { letter-spacing: -0.02em; }
   display: grid; grid-template-columns: 340px 1fr; background: var(--surface); border: 1px solid var(--border);
   border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
-.project:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.project { position: relative; }
+.project:hover {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px);
+  box-shadow: var(--shadow-hover); border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+/* soft glow that follows the cursor */
+.project::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0;
+  background: radial-gradient(420px circle at var(--px, 50%) var(--py, 50%), var(--accent-soft), transparent 65%);
+  transition: opacity .3s ease;
+}
+.project:hover::before { opacity: 1; }
+.project-art svg { transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
+.project:hover .project-art svg { transform: scale(1.05); }
 .project-art { background: var(--surface-2); display: grid; place-items: center; padding: 32px; border-right: 1px solid var(--border); }
 .project-art svg { width: 100%; max-width: 260px; height: auto; }
 .project-body { padding: 32px 36px; display: flex; flex-direction: column; }
@@ -299,7 +325,8 @@ h3 { letter-spacing: -0.02em; }
 }
 .skill-group:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
 .skill-group h3 { margin: 0 0 16px; font-size: 1.02rem; display: flex; align-items: center; gap: 10px; }
-.skill-group h3 .fact-icon { width: 32px; height: 32px; }
+.skill-group h3 .fact-icon { width: 32px; height: 32px; transition: transform .3s ease, background-color .3s ease, color .3s ease; }
+.skill-group:hover h3 .fact-icon { transform: rotate(-8deg) scale(1.08); background: var(--accent); color: #fff; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
   font-size: .88rem; font-weight: 500; padding: 7px 13px; border-radius: 8px; background: var(--surface);
@@ -367,3 +394,15 @@ footer { padding: 36px 0 44px; color: var(--muted); font-size: .9rem; }
 }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+/* ---------- Scroll reveal ---------- */
+/* uses `translate` + an animation so it never fights the hover transforms above */
+.reveal { opacity: 0; }
+.reveal.is-visible { animation: reveal-up .75s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0ms) both; }
+@keyframes reveal-up { from { opacity: 0; translate: 0 26px; } to { opacity: 1; translate: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; }
+  .reveal.is-visible { animation: none; }
+  .timeline::after { transition: none; }
+}

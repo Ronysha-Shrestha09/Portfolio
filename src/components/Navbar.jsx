@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import { navLinks, profile } from '../data.js';
 
@@ -13,10 +13,16 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState('');
+  const progressRef = useRef(null);
 
-  // Border under the navbar once the page scrolls
+  // Border under the navbar once the page scrolls, plus the progress bar
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+      // Scroll progress bar, written straight to the DOM to avoid re-rendering
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progressRef.current?.style.setProperty('--progress', max > 0 ? Math.min(1, window.scrollY / max) : 0);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -65,6 +71,7 @@ export default function Navbar() {
           </button>
         </div>
       </div>
+      <div className="scroll-progress" ref={progressRef} aria-hidden="true" />
     </header>
   );
 }

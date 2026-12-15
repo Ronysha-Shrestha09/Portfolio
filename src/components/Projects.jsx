@@ -12,6 +12,28 @@ function Highlight({ item }) {
   );
 }
 
+const canTilt = () =>
+  window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Tilts the card slightly toward the cursor and moves a soft glow with it. */
+function onCardMove(e) {
+  if (!canTilt()) return;
+  const card = e.currentTarget;
+  const r = card.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width;
+  const y = (e.clientY - r.top) / r.height;
+  card.style.setProperty('--px', `${(x * 100).toFixed(1)}%`);
+  card.style.setProperty('--py', `${(y * 100).toFixed(1)}%`);
+  card.style.setProperty('--ry', `${((x - 0.5) * 5).toFixed(2)}deg`);
+  card.style.setProperty('--rx', `${((0.5 - y) * 4).toFixed(2)}deg`);
+}
+
+function onCardLeave(e) {
+  const card = e.currentTarget;
+  card.style.setProperty('--rx', '0deg');
+  card.style.setProperty('--ry', '0deg');
+}
+
 export default function Projects() {
   return (
     <section id="projects">
@@ -19,7 +41,7 @@ export default function Projects() {
         <SectionHead number="03" label="Projects" title="Selected work." />
         <div className="projects">
           {projects.map((p) => (
-            <article className="project" key={p.name}>
+            <article className="project" key={p.name} onPointerMove={onCardMove} onPointerLeave={onCardLeave}>
               <ProjectArt name={p.art} />
               <div className="project-body">
                 <p className="project-kicker">{p.kicker}</p>
